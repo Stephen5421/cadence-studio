@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence Studio — Agentic MCP Workstation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.6.0" />
+</head>
+<body class="h-screen w-screen flex p-2.5 sm:p-3 gap-3 relative select-none sm:select-auto">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+  <!-- ═══════ COLLAPSIBLE SIDEBAR ═══════ -->
+  <aside id="sidebar" class="sidebar-shell liquid-glass-strong fixed lg:static inset-y-2.5 left-2.5 z-40 shrink-0 -translate-x-[115%] lg:translate-x-0">
+    <!-- Brand Header -->
+    <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--md-outline);">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-sm shrink-0 ws-btn-primary" style="border-radius: 11px;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div class="sidebar-label truncate">
+          <h1 class="text-sm font-bold tracking-tight" style="color: var(--text-primary);">Cadence</h1>
+          <p class="text-[10px] font-medium" style="color: var(--text-muted);">MCP Agentic Studio</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebarCollapse()" class="hidden lg:flex w-7 h-7 rounded-full items-center justify-center hover:bg-black/5" style="color: var(--text-secondary);" title="Collapse/Expand sidebar">
+        <i id="sidebar-collapse-icon" class="fa-solid fa-angles-left text-xs"></i>
+      </button>
+      <button onclick="toggleSidebar(false)" class="lg:hidden w-7 h-7 rounded-full flex items-center justify-center" style="color: var(--text-secondary);">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-1">
+      <div id="sidebar-chat-nav" class="space-y-1">
+        <p class="sidebar-section-title text-[10px] font-semibold uppercase tracking-widest px-2.5 mb-1.5" style="color: var(--text-muted);">Connected Services</p>
+
+        <div class="nav-pill active" data-service="youtube" onclick="selectService(this, 'Search top 3 FastAPI MCP tutorials on YouTube')">
+          <div class="nav-icon"><i class="fa-brands fa-youtube"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold truncate">YouTube</div>
+            <div class="text-[10px] truncate" style="color: var(--text-muted);">7 tools • Videos</div>
+          </div>
+        </div>
+
+        <div class="nav-pill" data-service="sheets" onclick="selectService(this, 'Find my spreadsheets and list their worksheets')">
+          <div class="nav-icon"><i class="fa-solid fa-table"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold truncate">Google Sheets</div>
+            <div class="text-[10px] truncate" style="color: var(--text-muted);">8 tools • Data</div>
+          </div>
+        </div>
+
+        <div class="nav-pill" data-service="gmail" onclick="selectService(this, 'Summarize my unread emails from today')">
+          <div class="nav-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold truncate">Gmail</div>
+            <div class="text-[10px] truncate" style="color: var(--text-muted);">7 tools • Mail</div>
+          </div>
+        </div>
+
+        <div class="nav-pill" data-service="calendar" onclick="selectService(this, 'Am I free tomorrow between 2 PM and 5 PM?')">
+          <div class="nav-icon"><i class="fa-solid fa-calendar-days"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold truncate">Calendar</div>
+            <div class="text-[10px] truncate" style="color: var(--text-muted);">6 tools • Schedule</div>
+          </div>
+        </div>
+
+        <div class="nav-pill" data-service="weather" onclick="selectService(this, 'What is the current weather in Pune?')">
+          <div class="nav-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold truncate">Weather</div>
+            <div class="text-[10px] truncate" style="color: var(--text-muted);">2 tools • Live</div>
+          </div>
+        </div>
+
+        <div class="pt-3"></div>
+        <p class="sidebar-section-title text-[10px] font-semibold uppercase tracking-widest px-2.5 mb-1.5" style="color: var(--text-muted);">Session</p>
+
+        <div class="nav-pill" onclick="applyQuickPrompt('What operations are you able to perform?')">
+          <div class="nav-icon"><i class="fa-solid fa-sparkles"></i></div>
+          <span class="sidebar-label">Capabilities</span>
+        </div>
+
+        <div class="nav-pill" onclick="clearChat()">
+          <div class="nav-icon"><i class="fa-solid fa-plus"></i></div>
+          <span class="sidebar-label">New Session</span>
+        </div>
+      </div>
+
+      <!-- Workstation Nav -->
+      <div id="sidebar-workstation-nav" class="hidden space-y-1">
+        <p class="sidebar-section-title text-[10px] font-semibold uppercase tracking-widest px-2.5 mb-1.5" style="color: var(--text-muted);">Workstation</p>
+
+        <div id="ws-nav-tools" class="nav-pill active" onclick="switchWorkstationTab('tools')">
+          <div class="nav-icon"><i class="fa-solid fa-wrench"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold">Tool Studio</div>
+            <div id="ws-sidebar-tools-count" class="text-[10px] truncate" style="color: var(--text-muted);">Loading...</div>
+          </div>
+        </div>
+
+        <div id="ws-nav-agents" class="nav-pill" onclick="switchWorkstationTab('agents')">
+          <div class="nav-icon"><i class="fa-solid fa-robot"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold">Agent Builder</div>
+            <div id="ws-sidebar-agents-count" class="text-[10px] truncate" style="color: var(--text-muted);">Loading...</div>
+          </div>
+        </div>
+
+        <div id="ws-nav-workflows" class="nav-pill" onclick="switchWorkstationTab('workflows')">
+          <div class="nav-icon"><i class="fa-solid fa-diagram-project"></i></div>
+          <div class="sidebar-label flex-1 min-w-0">
+            <div class="font-semibold">Workflows</div>
+            <div id="ws-sidebar-workflows-count" class="text-[10px] truncate" style="color: var(--text-muted);">Loading...</div>
+          </div>
+        </div>
+
+        <div class="pt-3"></div>
+        <p class="sidebar-section-title text-[10px] font-semibold uppercase tracking-widest px-2.5 mb-1.5" style="color: var(--text-muted);">Create New</p>
+
+        <div class="nav-pill" onclick="openPresetModal()">
+          <div class="nav-icon"><i class="fa-solid fa-sliders"></i></div>
+          <span class="sidebar-label">Tool Preset</span>
+        </div>
+
+        <div class="nav-pill" onclick="openHttpToolModal()">
+          <div class="nav-icon"><i class="fa-solid fa-globe"></i></div>
+          <span class="sidebar-label">HTTP Tool</span>
+        </div>
+
+        <div class="nav-pill" onclick="openAgentModal()">
+          <div class="nav-icon"><i class="fa-solid fa-user-plus"></i></div>
+          <span class="sidebar-label">Custom Agent</span>
+        </div>
+
+        <div class="nav-pill" onclick="createBlankWorkflow()">
+          <div class="nav-icon"><i class="fa-solid fa-plus-circle"></i></div>
+          <span class="sidebar-label">Workflow Flow</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Footer Status & Theme Switch -->
+    <div class="p-3.5 border-t space-y-2.5" style="border-color: var(--md-outline);">
+      <div class="flex items-center justify-between gap-2">
+        <div class="sidebar-footer-extra flex items-center gap-1.5 text-[11px]">
+          <span class="w-2 h-2 rounded-full" style="background: var(--accent);"></span>
+          <span class="font-semibold" style="color: var(--text-primary);">30 Tools Ready</span>
+        </div>
+        <button id="theme-toggle" onclick="toggleTheme()" class="text-[11px] px-2.5 py-1 rounded-full border flex items-center gap-1.5 font-medium" style="border-color: var(--md-outline-strong); color: var(--text-primary); background: var(--md-surface);">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+          <span id="theme-label" class="sidebar-label">Dark</span>
+        </button>
+      </div>
+      <div class="sidebar-footer-extra flex items-center">
+        <span id="llm-status-badge" class="ws-badge w-full justify-center py-1">
+          <i class="fa-solid fa-spinner fa-spin text-[9px]"></i> Checking Engine...
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════ MAIN 16:9 WORKSPACE ═══════ -->
+  <main class="flex-1 flex flex-col min-w-0 min-h-0 gap-2.5">
+    <!-- Single Unified Top Bar -->
+    <header class="liquid-glass rounded-full px-4 py-1.5 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden w-8 h-8 rounded-full flex items-center justify-center shrink-0" style="color: var(--text-primary);">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs shrink-0 ws-icon-box">
+          <i id="header-mode-icon" class="fa-solid fa-robot"></i>
+        </div>
+        <div class="hidden xl:block truncate">
+          <h2 id="header-title" class="text-[13px] font-bold leading-tight" style="color: var(--text-primary);">Cadence Chat Assistant</h2>
+          <p id="header-subtitle" class="text-[10.5px]" style="color: var(--text-secondary);">ReAct Orchestrator • 3-Layer Guardrails</p>
+        </div>
+      </div>
+
+      <!-- Mode Switch + Inline Workstation Sub-Tabs (Saves Vertical Height) -->
+      <div class="flex items-center gap-2 overflow-x-auto">
+        <div class="p-0.5 rounded-full flex items-center gap-0.5 border shrink-0" style="background: var(--md-surface-container); border-color: var(--md-outline);">
+          <button id="mode-btn-chat" onclick="switchAppMode('chat')" class="mode-pill active">
+            <i class="fa-solid fa-comments text-[11px]"></i> <span>Chat</span>
+          </button>
+          <button id="mode-btn-workstation" onclick="switchAppMode('workstation')" class="mode-pill">
+            <i class="fa-solid fa-cubes text-[11px]"></i> <span>Workstation</span>
+          </button>
+        </div>
+
+        <div id="ws-header-tabs" class="hidden flex items-center gap-1 p-0.5 rounded-full border shrink-0" style="background: var(--md-surface-container); border-color: var(--md-outline);">
+          <button id="ws-tab-tools" onclick="switchWorkstationTab('tools')" class="ws-tab active"><i class="fa-solid fa-wrench text-[10px]"></i> Tools</button>
+          <button id="ws-tab-agents" onclick="switchWorkstationTab('agents')" class="ws-tab"><i class="fa-solid fa-robot text-[10px]"></i> Agents</button>
+          <button id="ws-tab-workflows" onclick="switchWorkstationTab('workflows')" class="ws-tab"><i class="fa-solid fa-diagram-project text-[10px]"></i> Workflows</button>
+        </div>
+      </div>
+
+      <!-- Right Contextual Actions -->
+      <div id="header-chat-actions" class="flex items-center gap-2 shrink-0">
+        <span class="hidden sm:inline-flex ws-badge ws-badge-accent font-mono"><i class="fa-solid fa-shield-halved text-[9px]"></i> Guardrail Active</span>
+        <button onclick="clearChat()" class="m3-chip py-1 px-3 text-[11px]"><i class="fa-solid fa-broom"></i> Clear</button>
+      </div>
+
+      <div id="header-ws-actions" class="hidden flex items-center gap-1.5 shrink-0">
+        <div id="ws-tools-cta" class="flex items-center gap-1.5">
+          <button onclick="openPresetModal()" class="m3-chip py-1 px-3 text-[11px] font-semibold">+ Preset</button>
+          <button onclick="openHttpToolModal()" class="ws-btn-primary px-3.5 py-1.5 text-[11px]">+ HTTP Tool</button>
+        </div>
+        <div id="ws-agents-cta" class="hidden flex items-center gap-1.5">
+          <button onclick="openAgentModal()" class="ws-btn-primary px-3.5 py-1.5 text-[11px]">+ New Agent</button>
+        </div>
+        <div id="ws-workflows-cta" class="hidden flex items-center gap-1.5">
+          <button onclick="createBlankWorkflow()" class="m3-chip py-1 px-3 text-[11px] font-semibold">+ New Flow</button>
+          <button onclick="saveCurrentWorkflow()" class="m3-chip py-1 px-3 text-[11px] font-semibold"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+          <button onclick="openWorkflowRunPanel()" class="ws-btn-primary px-3.5 py-1.5 text-[11px]"><i class="fa-solid fa-play mr-1"></i> Run</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════ 16:9 CHAT WORKSPACE VIEW ═══════ -->
+    <div id="chat-workspace-view" class="flex-1 flex flex-col min-h-0">
+      <div id="messages-container" class="flex-1 overflow-y-auto px-4 sm:px-8 py-4 space-y-5">
+        <!-- Wide 16:9 Hero Card -->
+        <div id="hero-card" class="animate-msg max-w-6xl mx-auto">
+          <div class="m3-surface p-6 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-lg shrink-0 ws-btn-primary" style="border-radius: 14px;">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <div>
+                  <h2 class="text-lg font-bold tracking-tight" style="color: var(--text-primary);">Welcome to Cadence Studio</h2>
+                  <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Unified assistant across 5 Google & Live Weather services, Custom Agents, and Automated Workflows</p>
+                </div>
+              </div>
+              <button onclick="switchAppMode('workstation')" class="m3-chip font-semibold">
+                <i class="fa-solid fa-cubes"></i> Open Workstation
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+              <button onclick="applyQuickPrompt('Search top 3 FastAPI MCP tutorials on YouTube')" class="m3-card p-4 flex flex-col items-center gap-2 cursor-pointer text-center">
+                <div class="w-10 h-10 rounded-xl ws-icon-box flex items-center justify-center text-base"><i class="fa-brands fa-youtube"></i></div>
+                <span class="text-xs font-semibold" style="color: var(--text-primary);">YouTube</span>
+                <span class="text-[10px]" style="color: var(--text-muted);">Search & Playlists</span>
+              </button>
+              <button onclick="applyQuickPrompt('Find my spreadsheets and list their worksheets')" class="m3-card p-4 flex flex-col items-center gap-2 cursor-pointer text-center">
+                <div class="w-10 h-10 rounded-xl ws-icon-box flex items-center justify-center text-base"><i class="fa-solid fa-table"></i></div>
+                <span class="text-xs font-semibold" style="color: var(--text-primary);">Sheets</span>
+                <span class="text-[10px]" style="color: var(--text-muted);">Read & Append</span>
+              </button>
+              <button onclick="applyQuickPrompt('Summarize my unread emails from today')" class="m3-card p-4 flex flex-col items-center gap-2 cursor-pointer text-center">
+                <div class="w-10 h-10 rounded-xl ws-icon-box flex items-center justify-center text-base"><i class="fa-solid fa-envelope"></i></div>
+                <span class="text-xs font-semibold" style="color: var(--text-primary);">Gmail</span>
+                <span class="text-[10px]" style="color: var(--text-muted);">Inbox & Send</span>
+              </button>
+              <button onclick="applyQuickPrompt('Am I free tomorrow between 2 PM and 5 PM?')" class="m3-card p-4 flex flex-col items-center gap-2 cursor-pointer text-center">
+                <div class="w-10 h-10 rounded-xl ws-icon-box flex items-center justify-center text-base"><i class="fa-solid fa-calendar-days"></i></div>
+                <span class="text-xs font-semibold" style="color: var(--text-primary);">Calendar</span>
+                <span class="text-[10px]" style="color: var(--text-muted);">Events & Meet</span>
+              </button>
+              <button onclick="applyQuickPrompt('What is the current weather in Pune?')" class="m3-card col-span-2 sm:col-span-1 p-4 flex flex-col items-center gap-2 cursor-pointer text-center">
+                <div class="w-10 h-10 rounded-xl ws-icon-box flex items-center justify-center text-base"><i class="fa-solid fa-cloud-sun"></i></div>
+                <span class="text-xs font-semibold" style="color: var(--text-primary);">Weather</span>
+                <span class="text-[10px]" style="color: var(--text-muted);">Live & Forecast</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-3.5 border-t" style="border-color: var(--md-outline); color: var(--text-secondary);">
+              <span><i class="fa-solid fa-lock mr-1.5" style="color: var(--accent);"></i>Strict scope & HITL confirmation active — type <code class="font-mono">/workflow</code> to trigger automated flows</span>
+              <span class="font-mono" style="color: var(--text-muted);">Ctrl+K to focus</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HITL Banner -->
+      <div id="hitl-banner" class="hidden max-w-5xl w-full mx-auto mb-2 p-4 rounded-2xl border shadow-md animate-msg" style="background: var(--warn-soft); border-color: var(--warn);">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 ws-badge-warn">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm" style="color: var(--text-primary);">Human-In-The-Loop Approval Required</h4>
+              <p id="hitl-desc" class="text-xs mt-0.5" style="color: var(--text-secondary);"></p>
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0 justify-end">
+            <button onclick="respondHITL(false)" class="m3-chip px-4 py-1.5">Cancel</button>
+            <button onclick="respondHITL(true)" class="ws-btn-danger px-4 py-1.5 text-xs">Confirm & Execute</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wide Suggestion Ribbon -->
+      <div class="max-w-5xl w-full mx-auto px-2 py-1.5 flex items-center gap-2 overflow-x-auto shrink-0" style="scrollbar-width: none;">
+        <span id="chat-workflow-chips" class="contents"></span>
+        <button onclick="applyQuickPrompt('Search top 3 FastAPI MCP tutorials on YouTube and show their links')" class="m3-chip"><i class="fa-brands fa-youtube"></i> YouTube tutorials</button>
+        <button onclick="applyQuickPrompt('Am I free tomorrow between 2 PM and 5 PM?')" class="m3-chip"><i class="fa-solid fa-calendar-check"></i> Free/Busy</button>
+        <button onclick="applyQuickPrompt('Find my spreadsheets and list their worksheets')" class="m3-chip"><i class="fa-solid fa-table"></i> My Sheets</button>
+        <button onclick="applyQuickPrompt('Summarize my unread emails from today')" class="m3-chip"><i class="fa-solid fa-envelope"></i> Unread mail</button>
+        <button onclick="applyQuickPrompt('5-day weather forecast for Pune')" class="m3-chip"><i class="fa-solid fa-cloud-sun"></i> Forecast</button>
+      </div>
+
+      <!-- Wide Composer Dock -->
+      <div class="max-w-5xl w-full mx-auto px-2 pb-1 shrink-0 relative">
+        <div id="chat-slash-menu" class="hidden absolute bottom-full left-2 right-2 mb-2 p-2 rounded-2xl m3-surface shadow-xl space-y-1 max-h-60 overflow-y-auto" style="z-index: 30;"></div>
+        <form id="chat-form" onsubmit="sendMessage(event)" class="composer-dock liquid-glass-strong flex items-center px-3.5 py-1.5 gap-2">
+          <div class="pl-1.5 text-sm" style="color: var(--text-muted);"><i class="fa-solid fa-sparkles"></i></div>
+          <input
+            type="text"
+            id="user-input"
+            oninput="handleSlashAutocomplete(this.value)"
+            placeholder="Message Cadence Studio or type /workflow to run an automated flow..."
+            class="flex-1 bg-transparent border-none py-2.5 text-sm outline-none font-medium"
+            style="color: var(--text-primary);"
+            autocomplete="off"
+          />
+          <button type="submit" id="send-btn" class="send-fab shrink-0" aria-label="Send message">
+            <i class="fa-solid fa-arrow-up text-sm"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══════ 16:9 WORKSTATION VIEW ═══════ -->
+    <section id="workstation-view" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+      <!-- SUB-PANEL 1: TOOL STUDIO -->
+      <div id="ws-panel-tools" class="flex-1 flex flex-col min-h-0 gap-2.5 overflow-hidden">
+        <div class="m3-surface px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="relative flex-1 min-w-[240px] max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
+            <input id="ws-tool-search" oninput="renderToolCatalog()" type="text" placeholder="Search 30+ MCP tools, presets, or webhooks..." class="ws-input pl-8 pr-3 py-1.5 w-full text-xs" />
+          </div>
+          <div id="ws-tool-filters" class="flex items-center gap-1.5 overflow-x-auto">
+            <button onclick="setToolFilter('all', this)" class="m3-chip filter-pill active">All</button>
+            <button onclick="setToolFilter('youtube', this)" class="m3-chip filter-pill">YouTube</button>
+            <button onclick="setToolFilter('sheets', this)" class="m3-chip filter-pill">Sheets</button>
+            <button onclick="setToolFilter('gmail', this)" class="m3-chip filter-pill">Gmail</button>
+            <button onclick="setToolFilter('calendar', this)" class="m3-chip filter-pill">Calendar</button>
+            <button onclick="setToolFilter('weather', this)" class="m3-chip filter-pill">Weather</button>
+            <button onclick="setToolFilter('preset', this)" class="m3-chip filter-pill">Presets</button>
+            <button onclick="setToolFilter('http', this)" class="m3-chip filter-pill">HTTP</button>
+          </div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0 overflow-hidden">
+          <div id="ws-tool-grid" class="lg:col-span-7 xl:col-span-8 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3 content-start"></div>
+          <div id="ws-tool-inspector" class="lg:col-span-5 xl:col-span-4 m3-surface p-5 flex flex-col min-h-0 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: AGENT BUILDER -->
+      <div id="ws-panel-agents" class="hidden flex-1 flex flex-col min-h-0 gap-2.5 overflow-hidden">
+        <div class="m3-surface px-4 py-2.5 flex items-center justify-between gap-3 shrink-0">
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
+            <input id="ws-agent-search" oninput="renderAgentList()" type="text" placeholder="Search custom agents by name, role, or tool..." class="ws-input pl-8 pr-3 py-1.5 w-full text-xs" />
+          </div>
+          <div id="ws-agent-count-pill" class="text-xs font-mono" style="color: var(--text-secondary);"></div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0 overflow-hidden">
+          <div id="ws-agent-grid" class="lg:col-span-5 xl:col-span-4 overflow-y-auto pr-1 space-y-2.5 content-start"></div>
+          <div id="ws-agent-inspector" class="lg:col-span-7 xl:col-span-8 m3-surface p-5 flex flex-col min-h-0 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: 16:9 HORIZONTAL WORKFLOW WORKBENCH -->
+      <div id="ws-panel-workflows" class="hidden flex-1 flex flex-col min-h-0 gap-2.5 overflow-hidden">
+        <!-- Single Combined Toolbar + Palette Strip -->
+        <div class="m3-surface px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="wf-selector" onchange="selectWorkflowById(this.value)" class="ws-input px-2.5 py-1 text-xs font-semibold max-w-[210px]"></select>
+            <input id="wf-name-input" oninput="updateCurrentWorkflowMeta()" class="ws-input px-2.5 py-1 text-xs font-semibold w-44" placeholder="Flow Name" />
+            <div class="h-4 w-px mx-0.5" style="background: var(--md-outline);"></div>
+            <button onclick="addWorkflowNode('trigger')" class="m3-chip py-1 px-2.5 text-[11px]">+ Trigger</button>
+            <button onclick="addWorkflowNode('agent')" class="m3-chip py-1 px-2.5 text-[11px]">+ Agent</button>
+            <button onclick="addWorkflowNode('tool')" class="m3-chip py-1 px-2.5 text-[11px]">+ Tool</button>
+            <button onclick="addWorkflowNode('condition')" class="m3-chip py-1 px-2.5 text-[11px]">+ Condition</button>
+            <button onclick="addWorkflowNode('hitl')" class="m3-chip py-1 px-2.5 text-[11px]">+ HITL</button>
+            <button onclick="addWorkflowNode('output')" class="m3-chip py-1 px-2.5 text-[11px]">+ Output</button>
+            <button onclick="autoLayoutWorkflow()" class="m3-chip py-1 px-2.5 text-[11px]" title="Auto-align DAG"><i class="fa-solid fa-wand-magic-sparkles"></i> Align</button>
+            <button onclick="deleteCurrentWorkflow()" class="m3-chip py-1 px-2.5 text-[11px]" style="color: var(--danger);" title="Delete Flow"><i class="fa-solid fa-trash"></i></button>
+            <span id="wf-save-status" class="text-[10.5px] font-mono" style="color: var(--text-muted);"></span>
+          </div>
+
+          <div class="p-0.5 rounded-full flex items-center gap-0.5 border shrink-0" style="background: var(--md-surface-container); border-color: var(--md-outline);">
+            <button id="wf-view-canvas" onclick="setWorkflowViewMode('canvas')" class="mode-pill py-1 px-2.5 text-[11px]">Canvas</button>
+            <button id="wf-view-steps" onclick="setWorkflowViewMode('steps')" class="mode-pill py-1 px-2.5 text-[11px]">Steps</button>
+            <button id="wf-view-both" onclick="setWorkflowViewMode('both')" class="mode-pill active py-1 px-2.5 text-[11px]">Side-by-Side</button>
+          </div>
+        </div>
+
+        <!-- 3-Column Widescreen Grid (Full Viewport Height for Canvas + Steps + Inspector) -->
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-0 overflow-hidden">
+          <div id="wf-canvas-wrap" class="lg:col-span-6 m3-surface wf-dot-canvas relative overflow-auto min-h-0">
+            <div id="wf-stage" class="relative min-w-[1000px] min-h-[500px] origin-top-left transition-transform duration-150">
+              <svg id="wf-svg-layer" class="absolute inset-0 w-full h-full pointer-events-auto" style="z-index: 1;"></svg>
+              <div id="wf-nodes-layer" class="absolute inset-0 w-full h-full" style="z-index: 2;"></div>
+            </div>
+            <div class="sticky bottom-3 left-3 inline-flex items-center gap-1 px-2 py-1 rounded-full liquid-glass text-[11px]" style="z-index: 5;">
+              <button onclick="adjustWfZoom(-0.1)" class="w-6 h-6 rounded-full"><i class="fa-solid fa-minus text-[9px]"></i></button>
+              <span id="wf-zoom-label" class="px-1 font-mono">100%</span>
+              <button onclick="adjustWfZoom(0.1)" class="w-6 h-6 rounded-full"><i class="fa-solid fa-plus text-[9px]"></i></button>
+              <button onclick="resetWfZoom()" class="px-2 py-0.5 rounded-full text-[10px]">Reset</button>
+            </div>
+          </div>
+
+          <div id="wf-steps-wrap" class="lg:col-span-3 overflow-y-auto m3-surface p-3.5 space-y-2 min-h-0"></div>
+
+          <div class="lg:col-span-3 m3-surface p-4 flex flex-col min-h-0 overflow-hidden">
+            <div class="flex items-center gap-1 p-0.5 rounded-full border mb-3 shrink-0" style="background: var(--md-surface-container); border-color: var(--md-outline);">
+              <button id="wf-right-btn-config" onclick="setWorkflowRightTab('config')" class="mode-pill active flex-1 justify-center py-1 text-[11px]">Config</button>
+              <button id="wf-right-btn-run" onclick="setWorkflowRightTab('run')" class="mode-pill flex-1 justify-center py-1 text-[11px]">Live Run</button>
+            </div>
+            <div id="wf-node-inspector" class="flex-1 overflow-y-auto pr-1 space-y-3"></div>
+            <div id="wf-run-panel" class="hidden flex-1 overflow-y-auto pr-1 space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════ MODAL: TOOL PRESET ═══════ -->
+  <div id="ws-preset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="m3-surface w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--md-outline);">
+        <div>
+          <h3 id="preset-modal-title" class="text-sm font-bold" style="color: var(--text-primary);">New Custom Tool Preset</h3>
+          <p class="text-[11px]" style="color: var(--text-secondary);">Pre-configure and lock parameters for any connected MCP tool</p>
+        </div>
+        <button onclick="closePresetModal()" class="w-8 h-8 rounded-full flex items-center justify-center" style="color: var(--text-secondary);"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="ws-preset-form" onsubmit="submitPresetForm(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+        <input type="hidden" id="preset-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="ws-label">Display Name</label><input id="preset-display-name" oninput="autoSlugPreset()" required class="ws-input w-full px-3 py-2" /></div>
+          <div><label class="ws-label">Tool Identifier</label><input id="preset-name" required class="ws-input w-full px-3 py-2 font-mono" /></div>
+        </div>
+        <div><label class="ws-label">Base MCP Tool</label><select id="preset-base-tool" onchange="renderPresetBaseFields()" required class="ws-input w-full px-3 py-2"></select></div>
+        <div><label class="ws-label">Description</label><textarea id="preset-description" required rows="2" class="ws-input w-full px-3 py-2"></textarea></div>
+        <div>
+          <label class="ws-label">Default Arguments & Locks</label>
+          <div id="preset-fields-container" class="space-y-2 p-3 rounded-xl border" style="border-color: var(--md-outline); background: var(--md-surface-container);"></div>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer"><input id="preset-hitl" type="checkbox" /><span>Require HITL confirmation</span></label>
+        <div id="preset-form-error" class="hidden text-xs p-2.5 rounded-xl ws-badge-danger"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--md-outline);">
+          <button type="button" onclick="closePresetModal()" class="m3-chip">Cancel</button>
+          <button type="submit" class="ws-btn-primary px-5 py-2 text-xs">Save Preset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════ MODAL: HTTP TOOL ═══════ -->
+  <div id="ws-http-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="m3-surface w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--md-outline);">
+        <div>
+          <h3 id="http-modal-title" class="text-sm font-bold" style="color: var(--text-primary);">New Custom HTTP / Webhook Tool</h3>
+          <p class="text-[11px]" style="color: var(--text-secondary);">REST endpoint with {{param}} templates & {{env.SECRET}} headers</p>
+        </div>
+        <button onclick="closeHttpToolModal()" class="w-8 h-8 rounded-full flex items-center justify-center" style="color: var(--text-secondary);"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="ws-http-form" onsubmit="submitHttpToolForm(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+        <input type="hidden" id="http-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="ws-label">Display Name</label><input id="http-display-name" oninput="autoSlugHttp()" required class="ws-input w-full px-3 py-2" /></div>
+          <div><label class="ws-label">Tool Identifier</label><input id="http-name" required class="ws-input w-full px-3 py-2 font-mono" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="ws-label">Method</label>
+            <select id="http-method" class="ws-input w-full px-3 py-2 font-mono"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+          </div>
+          <div class="sm:col-span-3"><label class="ws-label">URL Template</label><input id="http-url" required class="ws-input w-full px-3 py-2 font-mono" /></div>
+        </div>
+        <div><label class="ws-label">Description</label><textarea id="http-description" required rows="2" class="ws-input w-full px-3 py-2"></textarea></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="ws-label">Headers JSON</label><textarea id="http-headers" rows="3" class="ws-input w-full px-3 py-2 font-mono"></textarea></div>
+          <div><label class="ws-label">Body Template</label><textarea id="http-body" rows="3" class="ws-input w-full px-3 py-2 font-mono"></textarea></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1"><label class="ws-label mb-0">Input Parameters</label><button type="button" onclick="addHttpParamRow()" class="text-[11px] font-semibold" style="color: var(--accent);">+ Add Parameter</button></div>
+          <div id="http-params-container" class="space-y-2 p-3 rounded-xl border" style="border-color: var(--md-outline); background: var(--md-surface-container);"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 cursor-pointer"><input id="http-hitl" type="checkbox" /><span>Require HITL confirmation</span></label>
+          <div class="flex items-center gap-2"><span>Timeout (s):</span><input id="http-timeout" type="number" min="1" max="30" value="10" class="ws-input w-20 px-2 py-1 text-center font-mono" /></div>
+        </div>
+        <div id="http-form-error" class="hidden text-xs p-2.5 rounded-xl ws-badge-danger"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--md-outline);">
+          <button type="button" onclick="closeHttpToolModal()" class="m3-chip">Cancel</button>
+          <button type="submit" class="ws-btn-primary px-5 py-2 text-xs">Save HTTP Tool</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════ MODAL: CUSTOM AGENT ═══════ -->
+  <div id="ws-agent-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="m3-surface w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-5 py-3.5 border-b flex items-center justify-between" style="border-color: var(--md-outline);">
+        <div>
+          <h3 id="agent-modal-title" class="text-sm font-bold" style="color: var(--text-primary);">New Custom Agent</h3>
+          <p class="text-[11px]" style="color: var(--text-secondary);">Configure instructions, HITL policy, and authorized tools</p>
+        </div>
+        <button onclick="closeAgentModal()" class="w-8 h-8 rounded-full flex items-center justify-center" style="color: var(--text-secondary);"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="ws-agent-form" onsubmit="submitAgentForm(event)" class="p-5 overflow-y-auto space-y-3.5 text-xs">
+        <input type="hidden" id="agent-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="ws-label">Agent Name</label><input id="agent-name" required class="ws-input w-full px-3 py-2" /></div>
+          <div><label class="ws-label">Role</label><input id="agent-role" required class="ws-input w-full px-3 py-2" /></div>
+        </div>
+        <div><label class="ws-label">Icon</label><div id="agent-icon-picker" class="flex flex-wrap gap-1.5"></div></div>
+        <div><label class="ws-label">System Prompt</label><textarea id="agent-system-prompt" required rows="3" class="ws-input w-full px-3 py-2"></textarea></div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5"><label class="ws-label mb-0">Authorized Tools</label><input id="agent-tool-filter" oninput="renderAgentToolPicker()" placeholder="Filter tools..." class="ws-input px-2.5 py-1 text-[11px] w-44" /></div>
+          <div id="agent-tools-picker" class="max-h-48 overflow-y-auto p-2.5 rounded-xl border grid grid-cols-1 sm:grid-cols-2 gap-1.5" style="border-color: var(--md-outline); background: var(--md-surface-container);"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div class="sm:col-span-2">
+            <label class="ws-label">HITL Safety Policy</label>
+            <select id="agent-hitl-policy" class="ws-input w-full px-3 py-2">
+              <option value="respect_destructive">Respect Destructive Tools</option>
+              <option value="always_confirm">Always Confirm Every Tool</option>
+              <option value="read_only">Read-Only Strict</option>
+            </select>
+          </div>
+          <div><label class="ws-label">Model</label><input id="agent-model" value="auto" class="ws-input w-full px-3 py-2 font-mono" /></div>
+          <div><label class="ws-label">Max Steps</label><input id="agent-max-iter" type="number" min="1" max="8" value="5" class="ws-input w-full px-3 py-2 font-mono text-center" /></div>
+        </div>
+        <div id="agent-form-error" class="hidden text-xs p-2.5 rounded-xl ws-badge-danger"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--md-outline);">
+          <button type="button" onclick="closeAgentModal()" class="m3-chip">Cancel</button>
+          <button type="submit" class="ws-btn-primary px-5 py-2 text-xs">Save Custom Agent</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=2.6.0"></script>
+  <script src="/static/workstation.js?v=2.6.0"></script>
+  <script src="/static/agents.js?v=2.6.0"></script>
+  <script src="/static/workflows.js?v=2.6.0"></script>
+</body>
+</html>

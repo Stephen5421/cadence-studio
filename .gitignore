@@ -1,0 +1,68 @@
+# Secrets & Credentials
+.secrets/*
+*.json
+!.secrets/credentials.template.json
+!.secrets/token.template.json
+!tests/eval_suite.json
+.env
+.env.*
+!.env.example
+
+# Local IDE / Antigravity Machine Paths
+.antigravity/
+
+# Local Archives, Backups & Word Documents
+backups/
+*.docx
+~$*
+extracted_doc_text.txt
+
+# Local Showcase / Demo Scripts (excluded from repository)
+scripts/demo_*.py
+
+# Gemini Export
+gemini_export/
+gemini_project_export.zip
+gemini_codebase_bundle.*
+
+# SQLite Session & Workstation Data
+data/
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing & Logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
