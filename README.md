@@ -387,3 +387,5 @@ python -m pytest tests/test_direct_chain.py -v
 - `.env` and live OAuth credentials (`.secrets/credentials.json`, `.secrets/token.json`)
 - `.antigravity/`, backups (`backups/`), SQLite databases (`data/`, `*.db`), and exported archives/Word docs (`*.docx`)
 - Always share configuration strictly via `.env.example`, `.secrets/credentials.template.json`, and `.secrets/token.template.json`.
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/stephen5421-cadence-studio-d9tjgz?v=1e6bcc6acd7dfafb15f6d8b9806d9451)](https://m8ven.ai/mcp/stephen5421-cadence-studio-d9tjgz?s=readme)
